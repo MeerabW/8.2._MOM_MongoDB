@@ -5,19 +5,30 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import org.springframework.context.annotation.Bean;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
+import org.springframework.web.client.RestTemplate;
 import warehouse.model.ProductData;
 import warehouse.repository.WarehouseRepository;
 
 @SpringBootApplication
+@EnableMongoRepositories(basePackages = "warehouse.repository")
 public class Application implements CommandLineRunner {
 
 	@Autowired
 	private WarehouseRepository repository;
 
+    @Autowired
+    private DataGenerator dataGenerator;
+
 	public static void main(String[] args) {
 		SpringApplication.run(Application.class, args);
 	}
-
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+    /**
 	@Override
 	public void run(String... args) throws Exception {
 
@@ -61,6 +72,33 @@ public class Application implements CommandLineRunner {
 			System.out.println(productdata);
 		}
 
-	}
+	}*/
+    @Override
+    public void run(String... args) throws Exception {
 
+        // 1. Alles löschen
+        repository.deleteAll();
+
+        var testWarehouses = dataGenerator.generateSampleData();
+
+        for (warehouse.model.Warehouse wh : testWarehouses) {
+            repository.saveAll(wh.getProducts());
+        }
+
+        System.out.println("--- Testdaten-Generierung abgeschlossen! ---");
+        System.out.println("Anzahl Dokumente in DB: " + repository.count());
+        System.out.println();
+
+        System.out.println("Stichprobe der generierten Produkte:");
+        System.out.println("-------------------------------");
+        repository.findAll().stream().limit(5).forEach(System.out::println);
+
+        System.out.println();
+
+        System.out.println("Record(s) found with findByWarehouseID(\"WH-1\"):");
+        System.out.println("--------------------------------");
+        for (ProductData productdata : repository.findByWarehouseID("WH-1")) {
+            System.out.println(productdata);
+        }
+    }
 }
