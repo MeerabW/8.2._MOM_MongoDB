@@ -7,7 +7,7 @@ import warehouse.model.ProductData;
 
 public interface WarehouseRepository extends MongoRepository<ProductData, String> {
 
-    public ProductData findByProductID(String productID);
-    public List<ProductData> findByWarehouseID(String warehouseID);
-
- }
+    List<ProductData> findByWarehouseID(String warehouseID);
+    List<ProductData> findByProductID(String productID);
+    void deleteByWarehouseID(String warehouseID);
+    void deleteByProductIDAndWarehouseID(String productID, String warehouseID); }
